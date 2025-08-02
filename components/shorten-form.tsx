@@ -3,11 +3,32 @@ import React, { useState } from "react";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 
-const ShortenForm = () => {
+interface ShortenFormProps {
+  handleUrlShortener: () => void;
+}
+const ShortenForm = ({ handleUrlShortener }: ShortenFormProps) => {
   const [url, setUrl] = useState<string>("");
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     console.log(url);
+    try {
+      const response = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+        }),
+      });
+      await response.json();
+      handleUrlShortener();
+      setUrl("");
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
   };
   return (
     <form onSubmit={handleSubmit} className="mb-4">
@@ -20,8 +41,8 @@ const ShortenForm = () => {
           placeholder="Enter URL to Shorten"
           required
         />
-        <Button className="w-full p-2" type="submit">
-          Click me
+        <Button className="w-full p-2" type="submit" disabled={isLoading}>
+          {isLoading ? "shortening..." : "Shorten Url"}
         </Button>
       </div>
     </form>
