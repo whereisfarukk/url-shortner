@@ -31,6 +31,9 @@ const UrlList = () => {
     navigator.clipboard.writeText(fullUrl).then(() => {
       setCopyUrl(code);
       setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 3000);
     });
   };
   useEffect(() => {
@@ -42,7 +45,10 @@ const UrlList = () => {
       <h2 className="text-2xl font-bold mb-2">Recent URLs</h2>
       <ul className="space-y-2">
         {urls.map((url) => (
-          <li key={url.id} className="flex items-center gap-2 justify-between">
+          <li
+            key={url.id}
+            className="flex items-center gap-2 justify-between bg-card rounded-md text-card-foreground border p-2"
+          >
             <Link
               href={`/${url.shortCode}`}
               className="text-blue-500"
